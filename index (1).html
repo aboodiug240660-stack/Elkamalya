@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مغامرة الجمع بدون حمل ضمن 9999 — لعبة واختبار تفاعلي مفتوح المصدر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #eef3fa;
+      --ink: #132238;
+      --muted: #5b6b82;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --accent: #f59e0b;
+      --accent-soft: #fef3c7;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --border: #dce5f2;
+      --shadow: 0 12px 30px rgba(19, 34, 56, 0.08);
+      --radius: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top right, #e0ecff 0%, var(--bg) 45%, #eefaf3 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .oss-bar {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 8px 18px;
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .oss-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .oss-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .oss-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .oss-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .hero-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .pill {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      margin: 4px 0 10px;
+      font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .subtitle {
+      color: var(--muted);
+      margin: 0 auto;
+      max-width: 600px;
+      font-size: 1rem;
+    }
+
+    .example-box {
+      background: var(--surface-2);
+      border: 1px dashed #93c5fd;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin: 20px 0 24px;
+    }
+
+    .example-title {
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.two-col {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .input-text {
+      width: 100%;
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-text:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .segmented.two {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .seg-btn {
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all 0.18s;
+    }
+
+    .seg-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2eaf6;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    .btn-block {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-top: 6px;
+      min-height: 22px;
+    }
+
+    /* Quiz Top Bar */
+    .quiz-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .student-chip {
+      background: var(--accent-soft);
+      color: #92400e;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .score-chip {
+      background: var(--success-soft);
+      color: #166534;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), #38bdf8);
+      transition: width 0.35s ease;
+    }
+
+    /* Vertical Place Value Grid */
+    .math-stage {
+      max-width: 440px;
+      margin: 0 auto 20px;
+      background: #f8fbff;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 14px;
+      direction: ltr;
+    }
+
+    .place-headers {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .place-label {
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 5px 4px;
+      border-radius: 10px;
+    }
+
+    .num-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+      font-size: 1.9rem;
+      font-weight: 900;
+      padding: 4px 0;
+    }
+
+    .digit-cell {
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .digit-cell.zero-muted {
+      color: #94a3b8;
+    }
+
+    .op-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .math-divider {
+      height: 3px;
+      background: var(--ink);
+      border-radius: 999px;
+      margin: 10px 0 14px;
+    }
+
+    .answer-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .digit-input {
+      width: 100%;
+      height: 60px;
+      text-align: center;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 14px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      transition: all 0.15s;
+    }
+
+    .digit-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.16);
+    }
+
+    .digit-input.correct-cell {
+      border-color: var(--success);
+      background: var(--success-soft);
+      color: #15803d;
+    }
+
+    .digit-input.wrong-cell {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      color: #b91c1c;
+    }
+
+    .feedback-box {
+      max-width: 440px;
+      margin: 0 auto 18px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      text-align: center;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.ok {
+      background: var(--success-soft);
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback-box.err {
+      background: var(--danger-soft);
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .quiz-actions {
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quiz-actions .btn {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* Certificate & Results */
+    .certificate {
+      border: 4px double var(--primary);
+      border-radius: 22px;
+      padding: 28px 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .cert-student {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin: 8px 0;
+    }
+
+    .score-big {
+      font-size: 2.4rem;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 8px 0;
+    }
+
+    .review-list {
+      margin-top: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .review-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fafcff;
+      font-weight: 700;
+    }
+
+    .review-item.ok {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .review-item.err {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .badge-status {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .badge-status.ok {
+      background: var(--success-soft);
+      color: #166534;
+    }
+
+    .badge-status.err {
+      background: var(--danger-soft);
+      color: #991b1b;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 720px;
+      width: 100%;
+      max-height: 85vh;
+      overflow: auto;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    pre.code-view {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 14px;
+      overflow: auto;
+      max-height: 52vh;
+      font-size: 0.78rem;
+      direction: ltr;
+      text-align: left;
+    }
+
+    @media print {
+      .oss-bar, .no-print, .modal-backdrop {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .card {
+        box-shadow: none;
+        border: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="oss-bar">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="oss-badge">مفتوح المصدر • MIT License</span>
+      <span>لعبة تعليمية للجمع بدون حمل ضمن 9999</span>
+    </div>
+    <div class="oss-actions">
+      <button class="oss-btn" type="button" onclick="openModal('hostModal')">كيفية النشر المجاني (GitHub Pages)</button>
+      <button class="oss-btn" type="button" onclick="openModal('sourceModal')">عرض / نسخ الكود</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card screen active">
+      <div class="hero-header">
+        <div class="pill">الصف الثالث والرابع الابتدائي • الرياضيات</div>
+        <h1>مغامرة الجمع بدون حمل ضمن 9999</h1>
+        <p class="subtitle">
+          اكتب اسمك، واختر إعدادات الاختبار، ثم اجمع الأعداد منزلة بمنزلة (آحاد، عشرات، مئات، آلاف) دون أن يتجاوز مجموع أي منزلة الرقم 9!
+        </p>
+      </div>
+
+      <div class="example-box">
+        <div class="example-title">مثال توضيحي سريع:</div>
+        <div>
+          عند جمع <strong>2341 + 5426</strong>: نجمع <strong>1 + 6 = 7</strong> (آحاد)، ثم <strong>4 + 2 = 6</strong> (عشرات)، ثم <strong>3 + 4 = 7</strong> (مئات)، ثم <strong>2 + 5 = 7</strong> (آلاف) ليكون الناتج <strong>7767</strong> بدون حمل.
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label for="studentNameInput">اسم الطالب / الطالبة (يظهر في النتيجة والشهادة)</label>
+          <input id="studentNameInput" class="input-text" type="text" maxlength="50" placeholder="مثال: سارة أحمد" autocomplete="off" />
+          <div id="nameError" class="error-msg"></div>
+        </div>
+
+        <div class="form-grid two-col">
+          <div>
+            <label>عدد أسئلة الاختبار</label>
+            <div class="segmented" id="countSelector">
+              <button type="button" class="seg-btn active" data-count="5">5 أسئلة</button>
+              <button type="button" class="seg-btn" data-count="10">10 أسئلة</button>
+              <button type="button" class="seg-btn" data-count="15">15 سؤالاً</button>
+            </div>
+          </div>
+
+          <div>
+            <label>نطاق الأعداد</label>
+            <div class="segmented two" id="rangeSelector">
+              <button type="button" class="seg-btn active" data-range="9999">ضمن 9999</button>
+              <button type="button" class="seg-btn" data-range="999">ضمن 999</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="startQuizBtn" type="button" class="btn btn-primary btn-block">
+        ابدأ الاختبار الآن
+      </button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section id="quizScreen" class="card screen">
+      <div class="quiz-meta">
+        <div class="student-chip" id="quizStudentBadge">الطالب: —</div>
+        <div class="score-chip" id="quizQuestionCounter">السؤال 1 من 5</div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="math-stage">
+        <div class="place-headers">
+          <div class="place-label">آلاف</div>
+          <div class="place-label">مئات</div>
+          <div class="place-label">عشرات</div>
+          <div class="place-label">آحاد</div>
+        </div>
+
+        <div class="num-row" id="num1Row"></div>
+        <div class="op-row">
+          <span>+</span>
+          <span style="font-size:0.85rem;color:var(--muted);">اجمع من اليمين إلى اليسار</span>
+        </div>
+        <div class="num-row" id="num2Row"></div>
+
+        <div class="math-divider"></div>
+
+        <!-- Inputs ordered left-to-right: [Thousands, Hundreds, Tens, Ones] -->
+        <div class="answer-row" id="answerInputsRow">
+          <input class="digit-input" type="text" inputmode="numeric" maxlength="1" data-idx="0" aria-label="منزلة الآلاف" />
+          <input class="digit-input" type="text" inputmode="numeric" maxlength="1" data-idx="1" aria-label="منزلة المئات" />
+          <input class="digit-input" type="text" inputmode="numeric" maxlength="1" data-idx="2" aria-label="منزلة العشرات" />
+          <input class="digit-input" type="text" inputmode="numeric" maxlength="1" data-idx="3" aria-label="منزلة الآحاد" />
+        </div>
+      </div>
+
+      <div id="feedbackBox" class="feedback-box"></div>
+
+      <div class="quiz-actions">
+        <button id="checkAnswerBtn" type="button" class="btn btn-primary">تحقق من الإجابة</button>
+        <button id="nextQuestionBtn" type="button" class="btn btn-success" style="display:none;">السؤال التالي</button>
+        <button id="restartEarlyBtn" type="button" class="btn btn-secondary no-print">إنهاء والعودة</button>
+      </div>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card screen">
+      <div class="certificate">
+        <div class="pill">شهادة نتيجة الاختبار التفاعلي</div>
+        <h2 style="margin:6px 0;">الجمع بدون حمل ضمن 9999</h2>
+        <div class="cert-student" id="certName">اسم الطالب</div>
+        <div class="score-big" id="certScore">0 / 5</div>
+        <p id="certMessage" class="subtitle"></p>
+        <p id="certDate" style="color:var(--muted);font-size:0.85rem;margin-top:10px;"></p>
+      </div>
+
+      <div class="no-print" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" onclick="window.print()">طباعة النتيجة / الشهادة</button>
+        <button type="button" class="btn btn-secondary" style="flex:1;" id="playAgainBtn">اختبار جديد</button>
+      </div>
+
+      <h3 style="margin:0 0 10px;">تقرير تفصيلي بالإجابات:</h3>
+      <div id="reviewList" class="review-list"></div>
+    </section>
+  </main>
+
+  <!-- HOSTING MODAL -->
+  <div id="hostModal" class="modal-backdrop" onclick="backdropClose(event, 'hostModal')">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 style="margin:0;">نشر اللعبة مجاناً عبر GitHub Pages</h3>
+        <button class="btn btn-secondary" type="button" onclick="closeModal('hostModal')">إغلاق</button>
+      </div>
+      <ol style="padding-right:20px;display:grid;gap:8px;">
+        <li>أنشئ حساباً مجانياً على <strong>GitHub</strong> ثم أنشئ مستودعاً جديداً (Repository) واجعله عاماً (Public).</li>
+        <li>احفظ هذا الكود في ملف باسم <strong>index.html</strong> وارْفعه إلى المستودع.</li>
+        <li>من تبويب <strong>Settings</strong> ثم <strong>Pages</strong>، اختر الفرع <strong>main</strong> واحفظ.</li>
+        <li>ستحصل خلال دقائق على رابط مباشر مفتوح المصدر لمشاركته مع الطلاب والمعلمين.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- SOURCE CODE MODAL -->
+  <div id="sourceModal" class="modal-backdrop" onclick="backdropClose(event, 'sourceModal')">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3 style="margin:0;">الكود المصدري الكامل (MIT)</h3>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-primary" type="button" id="copyCodeBtn">نسخ الكود</button>
+          <button class="btn btn-secondary" type="button" onclick="closeModal('sourceModal')">إغلاق</button>
+        </div>
+      </div>
+      <pre id="codeDisplay" class="code-view"></pre>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      studentName: '',
+      questionCount: 5,
+      maxRange: 9999,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      checkedCurrent: false,
+      results: []
+    };
+
+    function playTone(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === 'ok') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(783.99, ctx.currentTime + 0.16);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(160, ctx.currentTime + 0.18);
+        }
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.21);
+      } catch (_) {}
+    }
+
+    function generateNoCarryProblem(maxRange) {
+      const useThousands = maxRange === 9999;
+      let a = 0, b = 0;
+
+      while (a + b === 0 || (useThousands && a < 100 && b < 100)) {
+        const t1 = useThousands ? randInt(0, 8) : 0;
+        const h1 = randInt(0, 8);
+        const d1 = randInt(0, 8);
+        const o1 = randInt(0, 8);
+
+        const t2 = useThousands ? randInt(0, 9 - t1) : 0;
+        const h2 = randInt(0, 9 - h1);
+        const d2 = randInt(0, 9 - d1);
+        const o2 = randInt(0, 9 - o1);
+
+        a = t1 * 1000 + h1 * 100 + d1 * 10 + o1;
+        b = t2 * 1000 + h2 * 100 + d2 * 10 + o2;
+      }
+
+      return { a, b, sum: a + b };
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function buildQuestionSet(count, maxRange) {
+      const list = [];
+      const seen = new Set();
+      let safety = 0;
+      while (list.length < count && safety < 500) {
+        safety++;
+        const q = generateNoCarryProblem(maxRange);
+        const key = `${q.a}+${q.b}`;
+        const revKey = `${q.b}+${q.a}`;
+        if (!seen.has(key) && !seen.has(revKey)) {
+          seen.add(key);
+          list.push(q);
+        }
+      }
+      return list;
+    }
+
+    function toFourDigitsArray(num) {
+      return String(num).padStart(4, '0').split('').map(Number);
+    }
+
+    function renderDigitRow(container, num) {
+      const digits = toFourDigitsArray(num);
+      const firstNonZero = digits.findIndex(d => d !== 0);
+      container.innerHTML = digits.map((d, idx) => {
+        const isLeadingZero = firstNonZero === -1 ? idx !== 3 : idx < firstNonZero;
+        return `<div class="digit-cell ${isLeadingZero ? 'zero-muted' : ''}">${d}</div>`;
+      }).join('');
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    document.querySelectorAll('#countSelector .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#countSelector .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.questionCount = Number(btn.dataset.count);
+      });
+    });
+
+    document.querySelectorAll('#rangeSelector .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#rangeSelector .seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.maxRange = Number(btn.dataset.range);
+      });
+    });
+
+    document.getElementById('startQuizBtn').addEventListener('click', () => {
+      const nameVal = document.getElementById('studentNameInput').value.trim();
+      const errEl = document.getElementById('nameError');
+      if (!nameVal) {
+        errEl.textContent = 'يرجى كتابة اسم الطالب أو الطالبة أولاً.';
+        document.getElementById('studentNameInput').focus();
+        return;
+      }
+      errEl.textContent = '';
+      state.studentName = nameVal;
+      state.questions = buildQuestionSet(state.questionCount, state.maxRange);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.results = [];
+      document.getElementById('quizStudentBadge').textContent = `الطالب: ${state.studentName}`;
+      showScreen('quizScreen');
+      loadQuestion();
+    });
+
+    function loadQuestion() {
+      state.checkedCurrent = false;
+      const q = state.questions[state.currentIndex];
+      const total = state.questions.length;
+
+      document.getElementById('quizQuestionCounter').textContent = `السؤال ${state.currentIndex + 1} من ${total}`;
+      document.getElementById('progressBar').style.width = `${((state.currentIndex) / total) * 100}%`;
+
+      renderDigitRow(document.getElementById('num1Row'), q.a);
+      renderDigitRow(document.getElementById('num2Row'), q.b);
+
+      const inputs = Array.from(document.querySelectorAll('#answerInputsRow .digit-input'));
+      inputs.forEach(inp => {
+        inp.value = '';
+        inp.disabled = false;
+        inp.classList.remove('correct-cell', 'wrong-cell');
+      });
+
+      const fb = document.getElementById('feedbackBox');
+      fb.className = 'feedback-box';
+      fb.textContent = '';
+
+      document.getElementById('checkAnswerBtn').style.display = 'inline-flex';
+      document.getElementById('nextQuestionBtn').style.display = 'none';
+
+      inputs[3].focus();
+    }
+
+    const digitInputs = Array.from(document.querySelectorAll('#answerInputsRow .digit-input'));
+    digitInputs.forEach((inp, idx) => {
+      inp.addEventListener('input', (e) => {
+        const clean = e.target.value.replace(/[^0-9]/g, '').slice(-1);
+        e.target.value = clean;
+        if (clean && idx > 0) {
+          digitInputs[idx - 1].focus();
+        }
+      });
+
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          if (!state.checkedCurrent) {
+            checkCurrentAnswer();
+          } else {
+            goNext();
+          }
+        }
+      });
+    });
+
+    function checkCurrentAnswer() {
+      if (state.checkedCurrent) return;
+      const q = state.questions[state.currentIndex];
+      const expectedDigits = toFourDigitsArray(q.sum);
+      const userDigits = digitInputs.map(inp => (inp.value === '' ? 0 : Number(inp.value)));
+      const userSum = userDigits.reduce((acc, d) => acc * 10 + d, 0);
+
+      let allPlaceCorrect = true;
+      digitInputs.forEach((inp, i) => {
+        inp.disabled = true;
+        if (userDigits[i] === expectedDigits[i]) {
+          inp.classList.add('correct-cell');
+        } else {
+          inp.classList.add('wrong-cell');
+          allPlaceCorrect = false;
+        }
+      });
+
+      const isCorrect = allPlaceCorrect && userSum === q.sum;
+      const fb = document.getElementById('feedbackBox');
+      fb.classList.add('show');
+
+      if (isCorrect) {
+        state.score++;
+        playTone('ok');
+        fb.classList.add('ok');
+        fb.textContent = `ممتاز يا ${state.studentName}! الإجابة صحيحة: ${q.a} + ${q.b} = ${q.sum}`;
+      } else {
+        playTone('err');
+        fb.classList.add('err');
+        fb.textContent = `إجابتك (${userSum}) — الناتج الصحيح هو ${q.sum} (${q.a} + ${q.b})`;
+      }
+
+      state.results.push({
+        index: state.currentIndex + 1,
+        a: q.a,
+        b: q.b,
+        expected: q.sum,
+        userAnswer: userSum,
+        isCorrect
+      });
+
+      state.checkedCurrent = true;
+      document.getElementById('checkAnswerBtn').style.display = 'none';
+      const nextBtn = document.getElementById('nextQuestionBtn');
+      nextBtn.style.display = 'inline-flex';
+      nextBtn.textContent = state.currentIndex + 1 === state.questions.length ? 'عرض النتيجة والشهادة' : 'السؤال التالي';
+      nextBtn.focus();
+    }
+
+    function goNext() {
+      if (state.currentIndex + 1 < state.questions.length) {
+        state.currentIndex++;
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById('progressBar').style.width = '100%';
+      showScreen('resultScreen');
+
+      const total = state.questions.length;
+      const pct = Math.round((state.score / total) * 100);
+
+      document.getElementById('certName').textContent = state.studentName;
+      document.getElementById('certScore').textContent = `${state.score} / ${total} (${pct}%)`;
+
+      let msg = 'محاولة جيدة! استمر في التدريب على جمع كل منزلة بدقة.';
+      if (pct === 100) msg = 'إبداع رائع! أتقنت الجمع بدون حمل بنسبة 100%.';
+      else if (pct >= 80) msg = 'أداء مميز جداً! أنت متقن لمهارة الجمع بدون حمل.';
+      else if (pct >= 60) msg = 'عمل جيد! راجع المسائل المظللة باللون الأحمر لتقوية مهارتك.';
+
+      document.getElementById('certMessage').textContent = msg;
+      document.getElementById('certDate').textContent = `تاريخ الاختبار: ${new Date().toLocaleDateString('ar-EG')}`;
+
+      const listEl = document.getElementById('reviewList');
+      listEl.innerHTML = state.results.map(r => `
+        <div class="review-item ${r.isCorrect ? 'ok' : 'err'}">
+          <div>
+            س${r.index}: <strong>${r.a} + ${r.b}</strong> = <strong>${r.expected}</strong>
+            <span style="color:var(--muted);font-size:0.88rem;">(إجابتك: ${r.userAnswer})</span>
+          </div>
+          <span class="badge-status ${r.isCorrect ? 'ok' : 'err'}">
+            ${r.isCorrect ? 'صحيح' : 'يحتاج مراجعة'}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('checkAnswerBtn').addEventListener('click', checkCurrentAnswer);
+    document.getElementById('nextQuestionBtn').addEventListener('click', goNext);
+
+    document.getElementById('restartEarlyBtn').addEventListener('click', () => {
+      showScreen('startScreen');
+    });
+
+    document.getElementById('playAgainBtn').addEventListener('click', () => {
+      showScreen('startScreen');
+    });
+
+    function openModal(id) {
+      if (id === 'sourceModal') {
+        document.getElementById('codeDisplay').textContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      }
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function backdropClose(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    document.getElementById('copyCodeBtn').addEventListener('click', async () => {
+      const code = document.getElementById('codeDisplay').textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        const btn = document.getElementById('copyCodeBtn');
+        const old = btn.textContent;
+        btn.textContent = 'تم النسخ!';
+        setTimeout(() => (btn.textContent = old), 1600);
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
